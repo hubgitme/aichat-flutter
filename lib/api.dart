@@ -28,12 +28,14 @@ Map<String, dynamic> buildChatRequestBody({
   required String providerUrl,
   required String model,
   required String apiKey,
+  double temperature = AppSettings.defaultTemperature,
 }) =>
     {
       'messages': messages,
       'provider_url': providerUrl,
       'model': model,
       'api_key': apiKey,
+      'temperature': AppSettings.normalizeTemperature(temperature),
     };
 
 /// بدنهٔ درخواست تصویر.
@@ -213,6 +215,7 @@ class ApiClient {
             providerUrl: settings.chatProviderUrl,
             model: settings.chatModel,
             apiKey: settings.chatApiKey,
+            temperature: settings.temperature,
           ));
         final streamed = await client.send(request);
         if (streamed.statusCode < 200 || streamed.statusCode >= 300) {
