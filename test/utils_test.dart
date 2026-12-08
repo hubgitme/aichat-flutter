@@ -97,6 +97,11 @@ void main() {
       });
       expect(ctx, contains('متن صفحه'));
       expect(ctx, contains('۲۰٬۰۰۰ کاراکتر'));
+      expect(
+        ctx,
+        contains(
+            'اگر خلاصه خواست، کامل و با جزئیات خلاصه بده و نکته‌های مهم صفحه را جا نینداز'),
+      );
       expect(ctx, contains('از خودت اضافه نکن'));
     });
 
