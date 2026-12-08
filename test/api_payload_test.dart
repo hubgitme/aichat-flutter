@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('buildChatRequestBody', () {
-    test('includes messages, provider, model and key', () {
+    test('includes messages, provider, model, key and temperature', () {
       final body = buildChatRequestBody(
         messages: [
           {'role': 'user', 'content': 'سلام'},
@@ -13,11 +13,32 @@ void main() {
         providerUrl: 'https://example.com/v1',
         model: 'm1',
         apiKey: 'k1',
+        temperature: 1.24,
       );
       expect(body['provider_url'], 'https://example.com/v1');
       expect(body['model'], 'm1');
       expect(body['api_key'], 'k1');
+      expect(body['temperature'], 1.2);
       expect((body['messages'] as List).length, 1);
+    });
+
+    test('temperature defaults to 0.7 and invalid values normalize', () {
+      final body = buildChatRequestBody(
+        messages: const [],
+        providerUrl: 'https://example.com/v1',
+        model: 'm1',
+        apiKey: 'k1',
+      );
+      expect(body['temperature'], 0.7);
+
+      final invalid = buildChatRequestBody(
+        messages: const [],
+        providerUrl: 'https://example.com/v1',
+        model: 'm1',
+        apiKey: 'k1',
+        temperature: 2.1,
+      );
+      expect(invalid['temperature'], 0.7);
     });
   });
 
@@ -32,6 +53,7 @@ void main() {
       expect(body['endpoint_type'], 'generations');
       expect(body.containsKey('model'), isFalse);
       expect(body.containsKey('source_image'), isFalse);
+      expect(body.containsKey('temperature'), isFalse);
     });
 
     test('edits_json includes source image data URL', () {
@@ -71,6 +93,7 @@ void main() {
       );
       expect(body['duration'], '5');
       expect(body['url_pattern'], contains('{duration}'));
+      expect(body.containsKey('temperature'), isFalse);
     });
   });
 
