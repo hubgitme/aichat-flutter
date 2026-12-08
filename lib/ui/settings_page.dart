@@ -570,6 +570,15 @@ class _SettingsPageState extends State<SettingsPage> {
                 },
               ),
             ),
+            const _RowDivider(),
+            _TemperatureRow(
+              value: s.temperature,
+              onChanged: (v) {
+                setState(
+                    () => s.temperature = AppSettings.normalizeTemperature(v));
+                _changed();
+              },
+            ),
           ]),
           const _SectionHeader('تصویر'),
           _SectionCard(children: [
@@ -984,6 +993,73 @@ class _SelectRow extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           child,
+        ],
+      ),
+    );
+  }
+}
+
+/// ردیفِ دمای پاسخ چت (مثل نسخهٔ وب: ۰ تا ۲ با گام ۰٫۱).
+class _TemperatureRow extends StatelessWidget {
+  final double value;
+  final void Function(double) onChanged;
+
+  const _TemperatureRow({
+    required this.value,
+    required this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final temperature = AppSettings.normalizeTemperature(value);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  '🌡️ دمای پاسخ (Temperature)',
+                  style: theme.textTheme.bodyMedium,
+                ),
+              ),
+              Text(
+                temperature.toStringAsFixed(1),
+                style: theme.textTheme.bodyMedium,
+                textDirection: TextDirection.ltr,
+              ),
+            ],
+          ),
+          const SizedBox(height: 2),
+          Text(
+            'کمتر یعنی پاسخ دقیق‌تر و ثابت‌تر؛ بیشتر یعنی خلاقانه‌تر',
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Directionality(
+            textDirection: TextDirection.ltr,
+            child: Row(
+              children: [
+                const Text('0'),
+                Expanded(
+                  child: Slider(
+                    value: temperature,
+                    min: 0,
+                    max: 2,
+                    divisions: 20,
+                    label: temperature.toStringAsFixed(1),
+                    onChanged: onChanged,
+                  ),
+                ),
+                const Text('2'),
+              ],
+            ),
+          ),
         ],
       ),
     );
