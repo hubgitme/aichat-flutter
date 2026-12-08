@@ -132,6 +132,7 @@ class AppSettings {
   // انتخاب‌ها (مثل نسخهٔ وب): «providerId|model» و مقدارِ کلید.
   String chatProviderModel;
   String chatKey;
+  double temperature;
   String imageProviderModel;
   String imageKey;
   ImageEndpointType imageEndpointType;
@@ -152,6 +153,7 @@ class AppSettings {
     List<ApiKeyEntry>? apiKeys,
     this.chatProviderModel = '',
     this.chatKey = '',
+    double temperature = defaultTemperature,
     this.imageProviderModel = '',
     this.imageKey = '',
     this.imageEndpointType = ImageEndpointType.generations,
@@ -164,7 +166,22 @@ class AppSettings {
     this.autoSync = false,
     this.themeMode = AppThemeMode.light,
   })  : providers = providers ?? [],
-        apiKeys = apiKeys ?? [];
+        apiKeys = apiKeys ?? [],
+        temperature = normalizeTemperature(temperature);
+
+  static const defaultTemperature = 0.7;
+
+  /// دمای معتبر چت (مثل نسخهٔ وب): بازهٔ ۰ تا ۲ با گام ۰٫۱؛ مقدار
+  /// نامعتبر یا خارج از بازه به پیش‌فرض ۰٫۷ برمی‌گردد.
+  static double normalizeTemperature(Object? value) {
+    final parsed = value is num
+        ? value.toDouble()
+        : double.tryParse(value?.toString() ?? '');
+    if (parsed == null || !parsed.isFinite || parsed < 0 || parsed > 2) {
+      return defaultTemperature;
+    }
+    return (parsed * 10).round() / 10;
+  }
 
   static const _p = 'aichat_';
 
@@ -328,6 +345,7 @@ class AppSettings {
       apiKeys: _readKeys(prefs),
       chatProviderModel: s('chat_provider_model'),
       chatKey: s('chat_key'),
+      temperature: normalizeTemperature(prefs.get('${_p}temperature')),
       imageProviderModel: s('image_provider_model'),
       imageKey: s('image_key'),
       imageEndpointType:
@@ -440,6 +458,8 @@ class AppSettings {
         'api_keys_json', jsonEncode(apiKeys.map((k) => k.toJson()).toList()));
     await put('chat_provider_model', chatProviderModel);
     await put('chat_key', chatKey);
+    temperature = normalizeTemperature(temperature);
+    await prefs.setDouble('${_p}temperature', temperature);
     await put('image_provider_model', imageProviderModel);
     await put('image_key', imageKey);
     await put('image_endpoint_type', imageEndpointType.value);
